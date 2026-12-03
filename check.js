@@ -31,6 +31,11 @@ const fullFindings = [
   ["src/unwrap.ts:2", "no-restricted-properties", unwrap],
   ["src/unwrap.ts:3", "no-restricted-properties", unwrap],
   ...[1, 2, 3, 4, 5, 6, 7, 8].map((line) => [`src/warning-comments.ts:${line}`, "no-warning-comments"]),
+  ["src/console.ts:2", "no-console"],
+  ["src/explicit-any.ts:1", "@typescript-eslint/no-explicit-any"],
+  ["src/explicit-any.ts:4", "@typescript-eslint/no-explicit-any"],
+  ["src/type-assertions.ts:1", "@typescript-eslint/consistent-type-assertions"],
+  ["src/switch-exhaustiveness.ts:4", "@typescript-eslint/switch-exhaustiveness-check"],
 ];
 
 const fixtures = new URL("./fixtures/", import.meta.url).pathname;
