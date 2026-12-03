@@ -161,7 +161,7 @@ const requireSkipReason = {
 };
 
 const allan = {
-  meta: { name: "allan", version: "1.1.2" },
+  meta: { name: "allan", version: "1.2.0" },
   rules: { "require-skip-reason": requireSkipReason },
 };
 
@@ -239,6 +239,31 @@ export const base = [
   {
     files: edgeFileGlobs,
     rules: { "functional/no-throw-statements": "off" },
+  },
+  {
+    // no-console is syntactic; the typescript-eslint rules below need a
+    // tsconfig (projectService looks for one from each linted file).
+    files: sourceFiles,
+    languageOptions: tsParser,
+    plugins: { "@typescript-eslint": tseslint.plugin },
+    rules: {
+      "no-console": "error",
+      "@typescript-eslint/consistent-type-assertions": "error",
+      "@typescript-eslint/no-explicit-any": "error",
+    },
+  },
+  {
+    files: ["**/*.{ts,mts,cts,tsx}"],
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: {
+        projectService: true,
+      },
+    },
+    plugins: { "@typescript-eslint": tseslint.plugin },
+    rules: {
+      "@typescript-eslint/switch-exhaustiveness-check": "error",
+    },
   },
 ];
 
