@@ -6,6 +6,8 @@ Shared ESLint flat config (ESLint 9 and 10). It turns the mechanical review comm
 | --- | --- | --- | --- |
 | `functional/no-throw-statements` | source, except edge files | `throw` in domain code | Return a `neverthrow` Result |
 | `no-restricted-properties` | source, not tests | `._unsafeUnwrap()`, `._unsafeUnwrapErr()` | Handle both cases with `.match()`, `.map()`/`.mapErr()`, `.andThen()`, or return the Result |
+| `no-restricted-properties` | source, not tests | `$queryRawUnsafe`, `$executeRawUnsafe` (Prisma), `sql.unsafe` (postgres.js; matches only a client variable named `sql`) | Use the tagged template (`$queryRaw`, `Prisma.sql`, `sql\`...\``), which parameterises values |
+| `no-restricted-syntax` | source, not tests | the `dangerouslySetInnerHTML` JSX prop | Render text, or sanitise with DOMPurify and disable that line with a described `eslint-disable-next-line` |
 | `no-warning-comments` | all files | `todo`, `fixme`, `hack`, `xxx`, `workaround`, `for now`, `quick fix`, `temporary` | Fix it now or open an issue; don't leave a justification comment |
 | `@eslint-community/eslint-comments/require-description` | all files | `eslint-disable` with no reason | Add `-- reason` after the directive |
 | `@eslint-community/eslint-comments/no-unlimited-disable` | all files | bare `/* eslint-disable */` | Name the rules you disable |
@@ -22,7 +24,7 @@ Shared ESLint flat config (ESLint 9 and 10). It turns the mechanical review comm
 | Export | Contents |
 | --- | --- |
 | default | `base` + `testHygiene` |
-| `base` | throw ban, unwrap ban, warning comments, eslint-disable hygiene |
+| `base` | throw ban, unwrap ban, raw SQL ban, `dangerouslySetInnerHTML` ban, warning comments, eslint-disable hygiene |
 | `testHygiene` | test-file rules only: no skipped, focused, sleeping or retried tests; literal `retries: 0` is allowed; a conditional skip needs a reason comment |
 
 Globs are named exports too: `edgeFileGlobs`, `testFileGlobs`, `playwrightFileGlobs`, `testConfigGlobs`.
@@ -95,6 +97,7 @@ Lints `fixtures/` with the full config and then with `testHygiene` alone. Each r
 
 ## Changelog
 
+- 1.2.0: bans `$queryRawUnsafe`, `$executeRawUnsafe`, `sql.unsafe` and the `dangerouslySetInnerHTML` prop in source files (tests stay exempt). A described `eslint-disable-next-line` allows a real need. New rules can fail existing code: baseline with `pnpm exec eslint . --suppress-all`.
 - 1.1.2: `retries: 0` / `retry: 0` are allowed; non-zero values and expressions such as `process.env.CI ? 2 : 0` are still flagged. Conditional `test.skip(cond, …)` / `test.fixme(cond, …)` / `it.skipIf(cond)` are allowed only with an adjacent comment that says why. Plain `test.skip()` stays banned.
 - 1.1.1: `playwright/no-skipped-test` also bans `test.fixme`.
 - 1.1.0: test hygiene preset (Vitest, Playwright, retries), `_unsafeUnwrap` ban, warning-comment ban, eslint-disable descriptions; `base` and `testHygiene` exports; per-rule fixtures; CI on ESLint 9 and 10.
