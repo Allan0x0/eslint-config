@@ -161,7 +161,7 @@ const requireSkipReason = {
 };
 
 const allan = {
-  meta: { name: "allan", version: "1.1.2" },
+  meta: { name: "allan", version: "1.2.0" },
   rules: { "require-skip-reason": requireSkipReason },
 };
 
@@ -204,6 +204,12 @@ export const testHygiene = [
 const unwrapMessage = (name) =>
   `${name} throws on the wrong variant. Handle both cases with .match(), .map()/.mapErr() or .andThen(), or return the Result to the caller. Tests may use it.`;
 
+const rawSqlMessage = (name) =>
+  `${name} builds SQL from a string, so user input can inject. Use the tagged template (\`prisma.$queryRaw\`...\`\` or Prisma.sql, postgres.js \`sql\`...\`\`), which parameterises values.`;
+
+const rawHtmlMessage =
+  "dangerouslySetInnerHTML injects raw HTML (XSS). Render text, or sanitise with DOMPurify first and disable this line with a description.";
+
 export const base = [
   {
     files: sourceFiles,
@@ -233,6 +239,14 @@ export const base = [
         "error",
         { property: "_unsafeUnwrap", message: unwrapMessage("_unsafeUnwrap()") },
         { property: "_unsafeUnwrapErr", message: unwrapMessage("_unsafeUnwrapErr()") },
+        { property: "$queryRawUnsafe", message: rawSqlMessage("$queryRawUnsafe") },
+        { property: "$executeRawUnsafe", message: rawSqlMessage("$executeRawUnsafe") },
+        // postgres.js convention: the client variable is named `sql`.
+        { object: "sql", property: "unsafe", message: rawSqlMessage("sql.unsafe") },
+      ],
+      "no-restricted-syntax": [
+        "error",
+        { selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']", message: rawHtmlMessage },
       ],
     },
   },
